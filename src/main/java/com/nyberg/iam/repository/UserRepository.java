@@ -24,4 +24,12 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update User u set u.passwordHash = :passwordHash where u.id = :id and u.organizationId = :orgId")
     int updatePasswordHash(@Param("id") UUID id, @Param("orgId") UUID orgId, @Param("passwordHash") String passwordHash);
+
+    /**
+     * Writes active with a bulk update so a session revoke in the same
+     * transaction cannot discard it.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update User u set u.active = :active where u.id = :id and u.organizationId = :orgId")
+    int updateActive(@Param("id") UUID id, @Param("orgId") UUID orgId, @Param("active") boolean active);
 }

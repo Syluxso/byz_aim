@@ -347,6 +347,28 @@ public class IamAdminService {
         refreshTokenRepo.revokeAllByUserId(userId);
     }
 
+    @Transactional
+    public void invalidateOrgUser(UUID orgId, UUID userId, String actorSubject) {
+        if (actorSubject != null && actorSubject.equals(userId.toString())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot deactivate your own account");
+        }
+        userRepo.findByIdAndOrganizationId(userId, orgId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        int updated = userRepo.updateActive(userId, orgId, false);
+        if (updated != 1) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+        }
+        refreshTokenRepo.revokeAllByUserId(userId);
+    }
+
+    @Transactional
+    public void restoreOrgUser(UUID orgId, UUID userId) {
+        int updated = userRepo.updateActive(userId, orgId, true);
+        if (updated != 1) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+        }
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     private Client requirePlatformClient(UUID callerOrgId) {

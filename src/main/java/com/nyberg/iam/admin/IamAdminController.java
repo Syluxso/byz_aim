@@ -88,6 +88,26 @@ public class IamAdminController {
         service.setOrgUserPassword(orgId, userId, req.password());
     }
 
+    @PostMapping("/orgs/{orgId}/users/{userId}/invalidate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void invalidateOrgUser(@PathVariable UUID orgId, @PathVariable UUID userId) {
+        Jwt jwt = AdminAuth.requireJwt();
+        if (!AdminAuth.organizationId(jwt).equals(orgId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization mismatch");
+        }
+        service.invalidateOrgUser(orgId, userId, jwt.getSubject());
+    }
+
+    @PostMapping("/orgs/{orgId}/users/{userId}/restore")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void restoreOrgUser(@PathVariable UUID orgId, @PathVariable UUID userId) {
+        Jwt jwt = AdminAuth.requireJwt();
+        if (!AdminAuth.organizationId(jwt).equals(orgId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization mismatch");
+        }
+        service.restoreOrgUser(orgId, userId);
+    }
+
     @GetMapping("/orgs")
     public List<OrgResponse> listOrgs() {
         return service.listOrgs();

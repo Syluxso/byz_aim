@@ -15,7 +15,7 @@ public class BuildInfoController {
                 "service", "byz-iam",
                 "decoder", "jjwt-filter",
                 "oauth2ResourceServer", false,
-                "revision", "password-sql",
+                "revision", "org-user-block",
                 "time", Instant.now().toString()
         );
     }
