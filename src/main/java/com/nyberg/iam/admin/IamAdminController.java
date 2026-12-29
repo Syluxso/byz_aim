@@ -7,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -68,9 +67,7 @@ public class IamAdminController {
             @Valid @RequestBody UpdateMeRequest req
     ) {
         Jwt jwt = AdminAuth.requireJwt();
-        if (!AdminAuth.organizationId(jwt).equals(orgId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization mismatch");
-        }
+        AdminAuth.requireSameOrgUnlessPlatform(jwt, orgId);
         return service.updateOrgUser(orgId, userId, req);
     }
 
@@ -82,9 +79,7 @@ public class IamAdminController {
             @Valid @RequestBody SetOrgUserPasswordRequest req
     ) {
         Jwt jwt = AdminAuth.requireJwt();
-        if (!AdminAuth.organizationId(jwt).equals(orgId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization mismatch");
-        }
+        AdminAuth.requireSameOrgUnlessPlatform(jwt, orgId);
         service.setOrgUserPassword(orgId, userId, req.password());
     }
 
@@ -92,9 +87,7 @@ public class IamAdminController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void invalidateOrgUser(@PathVariable UUID orgId, @PathVariable UUID userId) {
         Jwt jwt = AdminAuth.requireJwt();
-        if (!AdminAuth.organizationId(jwt).equals(orgId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization mismatch");
-        }
+        AdminAuth.requireSameOrgUnlessPlatform(jwt, orgId);
         service.invalidateOrgUser(orgId, userId, jwt.getSubject());
     }
 
@@ -102,9 +95,7 @@ public class IamAdminController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void restoreOrgUser(@PathVariable UUID orgId, @PathVariable UUID userId) {
         Jwt jwt = AdminAuth.requireJwt();
-        if (!AdminAuth.organizationId(jwt).equals(orgId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization mismatch");
-        }
+        AdminAuth.requireSameOrgUnlessPlatform(jwt, orgId);
         service.restoreOrgUser(orgId, userId);
     }
 

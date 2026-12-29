@@ -10,6 +10,9 @@ import java.util.UUID;
 
 public final class AdminAuth {
 
+    /** Public operator client. Every install has one. Admin routes require this client_id. */
+    public static final String PLATFORM_CLIENT_ID = "byz-admin";
+
     private AdminAuth() {}
 
     public static Jwt requireJwt() {
@@ -33,6 +36,20 @@ public final class AdminAuth {
             return UUID.fromString(jwt.getSubject());
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Token subject is not a user id");
+        }
+    }
+
+    /**
+     * Product services may change users only inside their own organization.
+     * The operator client may act on any organization.
+     */
+    public static void requireSameOrgUnlessPlatform(Jwt jwt, UUID orgId) {
+        String clientId = jwt.getClaimAsString("client_id");
+        if (PLATFORM_CLIENT_ID.equals(clientId)) {
+            return;
+        }
+        if (!organizationId(jwt).equals(orgId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization mismatch");
         }
     }
 }
