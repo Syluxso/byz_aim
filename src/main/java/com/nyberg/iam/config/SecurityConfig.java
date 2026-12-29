@@ -119,7 +119,8 @@ public class SecurityConfig {
                                     "{\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Access denied\"}");
                         }))
                 // jjwt filter only — do not enable oauth2ResourceServer (Nimbus), which caused HTML 500s
-                .addFilterBefore(new JjwtAuthenticationFilter(keyProvider), UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(new JjwtAuthenticationFilter(keyProvider), UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(new PlatformAdminClientFilter(), JjwtAuthenticationFilter.class);
         return http.build();
     }
 

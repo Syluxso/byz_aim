@@ -24,8 +24,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class IamAdminService {
 
-    private static final String PLATFORM_CLIENT_ID = "byz-admin";
-
     private final OrganizationRepository orgRepo;
     private final TenantRepository tenantRepo;
     private final ClientRepository clientRepo;
@@ -372,7 +370,7 @@ public class IamAdminService {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     private Client requirePlatformClient(UUID callerOrgId) {
-        Client client = clientRepo.findByClientIdAndActiveTrue(PLATFORM_CLIENT_ID)
+        Client client = clientRepo.findByClientIdAndActiveTrue(AdminAuth.PLATFORM_CLIENT_ID)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Platform client byz-admin is not configured"));
         if (!client.getOrganizationId().equals(callerOrgId)) {
