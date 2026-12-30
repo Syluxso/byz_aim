@@ -125,8 +125,10 @@ public class PasswordResetService {
                 : configured;
         String resetUrl = base + "/reset-password?token=" + raw;
 
-        log.info("Password reset issued for userId={} orgId={} (email via Kafka; link={})",
-                user.getId(), user.getOrganizationId(), resetUrl);
+        // Never log resetUrl: it carries the one-time token, and anyone who can read
+        // the logs could use it to take the account (BYZ-72).
+        log.info("Password reset issued for userId={} orgId={} clientId={} (email via Kafka)",
+                user.getId(), user.getOrganizationId(), client.getClientId());
 
         applicationEventPublisher.publishEvent(new PasswordResetRequestedApplicationEvent(
                 this,
